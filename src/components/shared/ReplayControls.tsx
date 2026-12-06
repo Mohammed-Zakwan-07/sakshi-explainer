@@ -17,7 +17,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
       type="button"
       onClick={onReplay}
       aria-label={label}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#64748B] transition hover:bg-slate-100 hover:text-[#14213D] ${className}`}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-[#14213D] shadow-2xs transition hover:border-[#2563EB] hover:bg-[#EFF6FF]/60 hover:text-[#2563EB] ${className}`}
     >
       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
       <span>{label}</span>

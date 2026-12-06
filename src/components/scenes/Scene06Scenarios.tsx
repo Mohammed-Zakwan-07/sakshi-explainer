@@ -18,17 +18,16 @@ const ScenarioPlayer: React.FC<{
   scenarioId: ScenarioId;
   reducedMotion: boolean;
 }> = ({ scenarioId, reducedMotion }) => {
-  const [beat, setBeat] = useState(reducedMotion ? 3 : 0);
+  const [beat, setBeat] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion) return;
     const timers = [
-      window.setTimeout(() => setBeat(1), 2400),
-      window.setTimeout(() => setBeat(2), 5200),
-      window.setTimeout(() => setBeat(3), 8000),
+      window.setTimeout(() => setBeat(1), 1600),
+      window.setTimeout(() => setBeat(2), 3600),
+      window.setTimeout(() => setBeat(3), 5800),
     ];
     return () => timers.forEach(clearTimeout);
-  }, [reducedMotion]);
+  }, []);
 
   if (scenarioId === 'high-volume') {
     return (
@@ -39,9 +38,9 @@ const ScenarioPlayer: React.FC<{
             {['Aarav M.', 'Priya S.', 'Rohan K.', 'Neha K.'].map((name, idx) => (
               <motion.div
                 key={name}
-                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: reducedMotion ? 0 : idx * 0.12 }}
+                transition={{ delay: idx * 0.12 }}
                 className="flex items-center gap-3 rounded-xl bg-slate-50 px-3.5 py-3"
               >
                 <CharacterIllustration
@@ -54,10 +53,14 @@ const ScenarioPlayer: React.FC<{
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-semibold text-[#14213D]">{name}</div>
                   {beat === 0 && (
-                    <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#2563EB]">
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#2563EB]"
+                    >
                       <Send className="h-3 w-3" aria-hidden="true" />
                       <span>Invited</span>
-                    </div>
+                    </motion.div>
                   )}
                   {beat === 1 && (
                     <div className="mt-1">
@@ -66,15 +69,19 @@ const ScenarioPlayer: React.FC<{
                         tone="blue"
                         bars={8}
                         height={16}
-                        reducedMotion={reducedMotion}
+                        reducedMotion={false}
                       />
                     </div>
                   )}
                   {beat >= 2 && (
-                    <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#0F766E]">
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#0F766E]"
+                    >
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       <span>Scorecard ready</span>
-                    </div>
+                    </motion.div>
                   )}
                 </div>
               </motion.div>
@@ -83,8 +90,9 @@ const ScenarioPlayer: React.FC<{
 
           {/* Recruiter Reviewing Queue */}
           <motion.div
-            initial={false}
-            animate={{ opacity: beat >= 3 ? 1 : 0.3 }}
+            initial={{ opacity: 0.25 }}
+            animate={{ opacity: beat >= 3 ? 1 : 0.25, scale: beat >= 3 ? 1.03 : 1 }}
+            transition={{ duration: 0.4 }}
             className="flex flex-col items-center gap-3 text-center md:col-span-5"
           >
             <CharacterIllustration
@@ -96,9 +104,13 @@ const ScenarioPlayer: React.FC<{
               reducedMotion={reducedMotion}
             />
             {beat >= 3 && (
-              <span className="text-xs font-medium text-[#0F766E]">
+              <motion.span
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-xs font-medium text-[#0F766E]"
+              >
                 4 assessments ready without 4 screening calls
-              </span>
+              </motion.span>
             )}
           </motion.div>
         </div>
@@ -110,7 +122,7 @@ const ScenarioPlayer: React.FC<{
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           className="border-l-2 border-slate-300 pl-4"
         >
@@ -119,8 +131,9 @@ const ScenarioPlayer: React.FC<{
         </motion.div>
 
         <motion.div
-          initial={false}
-          animate={{ opacity: beat >= 1 ? 1 : 0.15, y: beat >= 1 ? 0 : 6 }}
+          initial={{ opacity: 0.15, y: 8 }}
+          animate={{ opacity: beat >= 1 ? 1 : 0.15, y: beat >= 1 ? 0 : 8 }}
+          transition={{ duration: 0.35 }}
           className="border-l-2 border-[#2563EB] pl-4"
         >
           <div className="text-xs font-semibold text-[#2563EB]">
@@ -132,8 +145,9 @@ const ScenarioPlayer: React.FC<{
         </motion.div>
 
         <motion.div
-          initial={false}
-          animate={{ opacity: beat >= 2 ? 1 : 0.15, y: beat >= 2 ? 0 : 6 }}
+          initial={{ opacity: 0.15, y: 8 }}
+          animate={{ opacity: beat >= 2 ? 1 : 0.15, y: beat >= 2 ? 0 : 8 }}
+          transition={{ duration: 0.35 }}
           className="border-l-2 border-[#14B8A6] pl-4"
         >
           <div className="text-xs font-semibold text-[#0F766E]">Candidate · Specific answer</div>
@@ -143,8 +157,9 @@ const ScenarioPlayer: React.FC<{
         </motion.div>
 
         <motion.div
-          initial={false}
-          animate={{ opacity: beat >= 3 ? 1 : 0, y: beat >= 3 ? 0 : 6 }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: beat >= 3 ? 1 : 0, y: beat >= 3 ? 0 : 8 }}
+          transition={{ duration: 0.35 }}
           className="flex items-center justify-between rounded-xl bg-teal-50/70 px-4 py-3 text-xs"
         >
           <span className="font-semibold text-[#0F766E]">
@@ -170,15 +185,23 @@ const ScenarioPlayer: React.FC<{
             reducedMotion={reducedMotion}
           />
           {beat === 0 ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#EA580C]">
+            <motion.span
+              animate={reducedMotion ? {} : { opacity: [1, 0.4, 1] }}
+              transition={{ duration: 0.9, repeat: Infinity }}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#EA580C]"
+            >
               <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Weak browser signal</span>
-            </span>
+            </motion.span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2563EB]">
+            <motion.span
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2563EB]"
+            >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Regular phone call</span>
-            </span>
+            </motion.span>
           )}
         </div>
 
@@ -186,8 +209,8 @@ const ScenarioPlayer: React.FC<{
         <div className="flex flex-col items-center justify-center gap-3">
           {beat <= 1 ? (
             <motion.div
-              initial={reducedMotion ? false : { scale: 0.9 }}
-              animate={{ scale: 1 }}
+              animate={reducedMotion ? {} : { scale: [1, 1.08, 1] }}
+              transition={{ duration: 1.1, repeat: Infinity }}
               className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]"
             >
               <Phone className="h-6 w-6" aria-hidden="true" />
@@ -198,7 +221,7 @@ const ScenarioPlayer: React.FC<{
               tone="blue"
               bars={12}
               height={36}
-              reducedMotion={reducedMotion}
+              reducedMotion={false}
             />
           )}
           <span className="text-xs text-[#64748B]">
@@ -214,8 +237,9 @@ const ScenarioPlayer: React.FC<{
 
         {/* Assessment Outcome */}
         <motion.div
-          initial={false}
-          animate={{ opacity: beat >= 3 ? 1 : 0.25 }}
+          initial={{ opacity: 0.25 }}
+          animate={{ opacity: beat >= 3 ? 1 : 0.25, scale: beat >= 3 ? 1.04 : 1 }}
+          transition={{ duration: 0.4 }}
           className="flex flex-col items-center gap-2 text-center"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-[#0F766E]">
@@ -256,10 +280,10 @@ export const Scene06Scenarios: React.FC = () => {
                   setSelectedId(sc.id);
                   setLocalReplay((k) => k + 1);
                 }}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+                className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition ${
                   active
-                    ? 'bg-[#14213D] text-white'
-                    : 'bg-slate-100 text-[#475569] hover:bg-slate-200 hover:text-[#14213D]'
+                    ? 'border-[#14213D] bg-[#14213D] text-white'
+                    : 'border-slate-200 bg-white text-[#475569] hover:border-[#2563EB] hover:text-[#14213D]'
                 }`}
               >
                 {sc.label}

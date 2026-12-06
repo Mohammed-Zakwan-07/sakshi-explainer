@@ -6,13 +6,6 @@ import { AnimatedWaveform } from '../shared/AnimatedWaveform';
 import { ReplayControls } from '../shared/ReplayControls';
 
 // Continuous 7-beat narrative + 4 turn-by-turn interview beats (0..9)
-// 0: JD submitted
-// 1: Plan generated
-// 2: Recruiter approves plan
-// 3: Candidate invitation sent
-// 4: Browser or phone access chosen
-// 5: AI disclosure & simulated consent
-// 6..9: Voice interview conversation turns revealed one at a time
 const CONVERSATION = [
   { speaker: 'AI', text: 'What was your role in the project?' },
   { speaker: 'Candidate', text: 'I designed the database.' },
@@ -23,19 +16,19 @@ const CONVERSATION = [
   },
 ];
 
-const STAGE_TIMINGS_MS = [1600, 1700, 1600, 1500, 1800, 2100, 1900, 1900, 2000];
+const STAGE_TIMINGS_MS = [1100, 1300, 1200, 1100, 1300, 1500, 1300, 1400, 1500];
 
 export const Scene04InterviewFlow: React.FC = () => {
-  const { reducedMotion, replayScene } = useSceneController();
-  const [beat, setBeat] = useState(reducedMotion ? 9 : 0);
-  const [isPlaying, setIsPlaying] = useState(!reducedMotion);
+  const { replayScene } = useSceneController();
+  const [beat, setBeat] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
   const [channel, setChannel] = useState<'browser' | 'phone'>('browser');
 
   useEffect(() => {
-    if (!isPlaying || reducedMotion) return;
+    if (!isPlaying) return;
     if (beat >= 9) return;
 
-    const delay = STAGE_TIMINGS_MS[beat] ?? 1800;
+    const delay = STAGE_TIMINGS_MS[beat] ?? 1300;
     const timer = window.setTimeout(() => {
       setBeat((b) => {
         const next = Math.min(9, b + 1);
@@ -44,9 +37,8 @@ export const Scene04InterviewFlow: React.FC = () => {
       });
     }, delay);
     return () => clearTimeout(timer);
-  }, [beat, isPlaying, reducedMotion]);
+  }, [beat, isPlaying]);
 
-  // Group beats 0..9 into 4 visual phases for smooth shared-element morphing
   const phase =
     beat <= 2 ? 'plan' : beat === 3 || beat === 4 ? 'invite' : beat === 5 ? 'consent' : 'interview';
 
@@ -61,33 +53,31 @@ export const Scene04InterviewFlow: React.FC = () => {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      {/* Discreet Playback & Sequence Scrubber */}
+      {/* Clickable Phase Pills + Play/Pause + Replay */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {[
             { label: 'Plan', beat: 2, active: phase === 'plan' },
             { label: 'Invite & access', beat: 4, active: phase === 'invite' },
             { label: 'Consent', beat: 5, active: phase === 'consent' },
             { label: 'Voice interview', beat: 9, active: phase === 'interview' },
-          ].map((item, idx) => (
-            <React.Fragment key={item.label}>
-              {idx > 0 && <span className="text-slate-300">→</span>}
-              <button
-                type="button"
-                onClick={() => jumpToBeat(item.beat)}
-                className={`text-xs transition ${
-                  item.active
-                    ? 'font-semibold text-[#2563EB]'
-                    : 'text-[#64748B] hover:text-[#14213D]'
-                }`}
-              >
-                {item.label}
-              </button>
-            </React.Fragment>
+          ].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => jumpToBeat(item.beat)}
+              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                item.active
+                  ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
+                  : 'border-slate-200 bg-white text-[#64748B] hover:border-[#2563EB]/60 hover:text-[#14213D]'
+              }`}
+            >
+              {item.label}
+            </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -99,7 +89,7 @@ export const Scene04InterviewFlow: React.FC = () => {
               }
             }}
             aria-label={isPlaying ? 'Pause sequence' : 'Play sequence'}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#64748B] transition hover:bg-slate-100 hover:text-[#14213D]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-[#14213D] shadow-2xs transition hover:border-[#2563EB] hover:text-[#2563EB]"
           >
             {isPlaying ? (
               <>
@@ -124,10 +114,10 @@ export const Scene04InterviewFlow: React.FC = () => {
           {phase === 'plan' && (
             <motion.div
               key="phase-plan"
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.35 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
               className="flex w-full max-w-xl flex-col gap-6"
             >
               <div className="flex items-center justify-between border-b border-slate-200 pb-4">
@@ -147,8 +137,9 @@ export const Scene04InterviewFlow: React.FC = () => {
 
                 {beat >= 2 && (
                   <motion.span
-                    initial={reducedMotion ? false : { scale: 0.85, opacity: 0 }}
+                    initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 22 }}
                     className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-[#0F766E]"
                   >
                     <Lock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -160,17 +151,23 @@ export const Scene04InterviewFlow: React.FC = () => {
               {beat === 0 ? (
                 <div className="space-y-2.5 pl-1">
                   {['Programming fundamentals', 'SQL database design', 'Problem-solving'].map(
-                    (req) => (
-                      <div key={req} className="flex items-center gap-2.5 text-sm text-[#475569]">
+                    (req, idx) => (
+                      <motion.div
+                        key={req}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.15 }}
+                        className="flex items-center gap-2.5 text-sm text-[#475569]"
+                      >
                         <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
                         <span>{req}</span>
-                      </div>
+                      </motion.div>
                     )
                   )}
                 </div>
               ) : (
                 <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-3"
                 >
@@ -179,16 +176,19 @@ export const Scene04InterviewFlow: React.FC = () => {
                     { name: 'SQL', weight: '30%' },
                     { name: 'Problem-solving', weight: '25%' },
                     { name: 'Communication clarity', weight: '10%' },
-                  ].map((item) => (
-                    <div
+                  ].map((item, idx) => (
+                    <motion.div
                       key={item.name}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.08 }}
                       className="flex items-center justify-between border-b border-slate-100 pb-2 text-sm"
                     >
                       <span className="font-medium text-[#14213D]">{item.name}</span>
                       <span className="font-mono-tech font-semibold text-[#2563EB]">
                         {item.weight}
                       </span>
-                    </div>
+                    </motion.div>
                   ))}
                 </motion.div>
               )}
@@ -199,16 +199,20 @@ export const Scene04InterviewFlow: React.FC = () => {
           {phase === 'invite' && (
             <motion.div
               key="phase-invite"
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.35 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
               className="flex w-full max-w-md flex-col items-center gap-6 text-center"
             >
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#2563EB]">
+              <motion.div
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="inline-flex items-center gap-2 text-xs font-medium text-[#2563EB]"
+              >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Invitation delivered</span>
-              </div>
+              </motion.div>
 
               <div className="w-full space-y-4">
                 <div className="text-lg font-bold text-[#14213D]">
@@ -218,10 +222,10 @@ export const Scene04InterviewFlow: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setChannel('browser')}
-                    className={`flex flex-col items-center gap-2 rounded-2xl py-5 transition ${
+                    className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border py-5 transition ${
                       channel === 'browser'
-                        ? 'bg-[#EFF6FF] text-[#1D4ED8]'
-                        : 'bg-slate-50 text-[#475569] hover:bg-slate-100'
+                        ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
+                        : 'border-slate-200 bg-white text-[#475569] hover:border-[#2563EB]/60'
                     }`}
                   >
                     <Globe className="h-6 w-6" aria-hidden="true" />
@@ -231,10 +235,10 @@ export const Scene04InterviewFlow: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setChannel('phone')}
-                    className={`flex flex-col items-center gap-2 rounded-2xl py-5 transition ${
+                    className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border py-5 transition ${
                       channel === 'phone'
-                        ? 'bg-[#EFF6FF] text-[#1D4ED8]'
-                        : 'bg-slate-50 text-[#475569] hover:bg-slate-100'
+                        ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
+                        : 'border-slate-200 bg-white text-[#475569] hover:border-[#2563EB]/60'
                     }`}
                   >
                     <Phone className="h-6 w-6" aria-hidden="true" />
@@ -249,10 +253,10 @@ export const Scene04InterviewFlow: React.FC = () => {
           {phase === 'consent' && (
             <motion.div
               key="phase-consent"
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.35 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
               className="flex w-full max-w-md flex-col items-start gap-5"
             >
               <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
@@ -262,9 +266,9 @@ export const Scene04InterviewFlow: React.FC = () => {
                 “You are speaking with SAKSHI, an AI interviewer. A human recruiter reviews all evidence.”
               </p>
               <motion.div
-                initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: reducedMotion ? 0 : 0.4 }}
+                transition={{ delay: 0.35, type: 'spring', stiffness: 300, damping: 22 }}
                 className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-4 py-2 text-xs font-semibold text-[#0F766E]"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
@@ -277,10 +281,10 @@ export const Scene04InterviewFlow: React.FC = () => {
           {phase === 'interview' && (
             <motion.div
               key="phase-interview"
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? undefined : { opacity: 0 }}
-              transition={{ duration: 0.35 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
               className="flex w-full max-w-xl flex-col gap-6"
             >
               {/* Waveform Header */}
@@ -291,7 +295,7 @@ export const Scene04InterviewFlow: React.FC = () => {
                     tone={activeSpeaker === 'AI' ? 'blue' : 'teal'}
                     bars={14}
                     height={30}
-                    reducedMotion={reducedMotion}
+                    reducedMotion={false}
                   />
                   <span className="text-xs font-medium text-[#64748B]">
                     {activeSpeaker === 'AI' ? 'SAKSHI speaking' : 'Candidate speaking'}
@@ -309,7 +313,7 @@ export const Scene04InterviewFlow: React.FC = () => {
                   return (
                     <motion.div
                       key={idx}
-                      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.35 }}
                       className={`flex flex-col gap-1 border-l-2 pl-4 ${

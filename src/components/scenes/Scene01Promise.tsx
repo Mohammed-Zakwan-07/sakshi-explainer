@@ -9,18 +9,17 @@ import { ReplayControls } from '../shared/ReplayControls';
 
 export const Scene01Promise: React.FC = () => {
   const { reducedMotion, replayScene, nextScene } = useSceneController();
-  const [step, setStep] = useState(reducedMotion ? 4 : 0);
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion) return;
     const timers = [
-      window.setTimeout(() => setStep(1), 850),
-      window.setTimeout(() => setStep(2), 1900),
-      window.setTimeout(() => setStep(3), 3100),
-      window.setTimeout(() => setStep(4), 4300),
+      window.setTimeout(() => setStep(1), 350),
+      window.setTimeout(() => setStep(2), 1300),
+      window.setTimeout(() => setStep(3), 2400),
+      window.setTimeout(() => setStep(4), 3500),
     ];
     return () => timers.forEach(clearTimeout);
-  }, [reducedMotion]);
+  }, []);
 
   const headline = SCENES[0].headline;
 
@@ -32,15 +31,15 @@ export const Scene01Promise: React.FC = () => {
       </h1>
 
       {/* Continuous Visual Flow: Candidate -> Waveform -> Transcript -> Assessment -> Recruiter */}
-      <div className="relative w-full py-4">
-        <div className="flex justify-end pb-3">
+      <div className="relative w-full py-2">
+        <div className="flex justify-end pb-4">
           <ReplayControls onReplay={replayScene} />
         </div>
 
-        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-11 md:gap-3">
+        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-11 md:gap-2">
           {/* 1. Candidate speaks */}
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
             className="flex flex-col items-center md:col-span-2"
@@ -57,35 +56,42 @@ export const Scene01Promise: React.FC = () => {
 
           {/* Connector 1 */}
           <div className="hidden justify-center md:col-span-1 md:flex" aria-hidden="true">
-            <svg width="44" height="16" viewBox="0 0 44 16">
+            <svg width="48" height="16" viewBox="0 0 48 16">
+              <path d="M2 8 H42" stroke="#E2E8F0" strokeWidth="2" strokeLinecap="round" />
               <motion.path
-                d="M2 8 H38 M33 3 L39 8 L33 13"
+                d="M2 8 H42 M37 3 L43 8 L37 13"
                 fill="none"
-                stroke={step >= 1 ? '#2563EB' : '#E2E8F0'}
-                strokeWidth="1.75"
+                stroke="#2563EB"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                initial={false}
-                animate={{ pathLength: step >= 1 ? 1 : 0.3 }}
-                transition={{ duration: 0.45 }}
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{
+                  pathLength: step >= 1 ? 1 : 0,
+                  opacity: step >= 1 ? 1 : 0,
+                }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
               />
             </svg>
           </div>
 
           {/* 2. Voice Waveform */}
           <motion.div
-            initial={false}
-            animate={{ opacity: step >= 1 ? 1 : 0.2, scale: step === 1 ? 1.04 : 1 }}
-            transition={{ duration: 0.45 }}
+            initial={{ opacity: 0.25, scale: 0.94 }}
+            animate={{
+              opacity: step >= 1 ? 1 : 0.35,
+              scale: step === 1 ? 1.08 : 1,
+            }}
+            transition={{ duration: 0.4 }}
             className="flex flex-col items-center justify-center md:col-span-2"
           >
             <div className="flex h-16 items-center justify-center">
               <AnimatedWaveform
-                active={step >= 1 && step < 4}
+                active={step >= 0 && step < 4}
                 tone="blue"
                 bars={14}
                 height={42}
-                reducedMotion={reducedMotion}
+                reducedMotion={false}
               />
             </div>
             <span className="mt-2 text-xs font-medium text-[#64748B]">Voice stream</span>
@@ -93,22 +99,29 @@ export const Scene01Promise: React.FC = () => {
 
           {/* Connector 2 */}
           <div className="hidden justify-center md:col-span-1 md:flex" aria-hidden="true">
-            <svg width="44" height="16" viewBox="0 0 44 16">
+            <svg width="48" height="16" viewBox="0 0 48 16">
+              <path d="M2 8 H42" stroke="#E2E8F0" strokeWidth="2" strokeLinecap="round" />
               <motion.path
-                d="M2 8 H38 M33 3 L39 8 L33 13"
+                d="M2 8 H42 M37 3 L43 8 L37 13"
                 fill="none"
-                stroke={step >= 2 ? '#14B8A6' : '#E2E8F0'}
-                strokeWidth="1.75"
+                stroke="#14B8A6"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{
+                  pathLength: step >= 2 ? 1 : 0,
+                  opacity: step >= 2 ? 1 : 0,
+                }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
               />
             </svg>
           </div>
 
           {/* 3. Transcript -> Evidence-backed assessment */}
           <motion.div
-            initial={false}
-            animate={{ opacity: step >= 2 ? 1 : 0.15, y: step >= 2 ? 0 : 8 }}
+            initial={{ opacity: 0.15, y: 10 }}
+            animate={{ opacity: step >= 2 ? 1 : 0.15, y: step >= 2 ? 0 : 10 }}
             transition={{ duration: 0.45 }}
             className="flex flex-col gap-3 md:col-span-3"
           >
@@ -128,8 +141,8 @@ export const Scene01Promise: React.FC = () => {
             </div>
 
             <motion.div
-              initial={false}
-              animate={{ opacity: step >= 3 ? 1 : 0.15, y: step >= 3 ? 0 : 6 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: step >= 3 ? 1 : 0.15, y: step >= 3 ? 0 : 8 }}
               transition={{ duration: 0.45 }}
               className="flex items-center justify-between border-l-2 border-[#14B8A6] pl-3.5 text-left"
             >
@@ -143,8 +156,11 @@ export const Scene01Promise: React.FC = () => {
 
           {/* 4. Reaches Recruiter */}
           <motion.div
-            initial={false}
-            animate={{ opacity: step >= 4 ? 1 : 0.25, scale: step === 4 ? 1.03 : 1 }}
+            initial={{ opacity: 0.25, scale: 0.95 }}
+            animate={{
+              opacity: step >= 4 ? 1 : 0.25,
+              scale: step === 4 ? 1.05 : 1,
+            }}
             transition={{ duration: 0.45 }}
             className="flex flex-col items-center md:col-span-2"
           >
@@ -164,7 +180,7 @@ export const Scene01Promise: React.FC = () => {
       <button
         type="button"
         onClick={nextScene}
-        className="inline-flex items-center gap-2.5 rounded-full bg-[#2563EB] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+        className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#2563EB] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] hover:shadow"
       >
         <span>Explore SAKSHI</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

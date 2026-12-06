@@ -46,25 +46,25 @@ const STAGES = [
 
 export const Scene03Workflow: React.FC = () => {
   const { reducedMotion, replayScene } = useSceneController();
-  const [revealedCount, setRevealedCount] = useState(reducedMotion ? STAGES.length : 1);
-  const [selectedIdx, setSelectedIdx] = useState(reducedMotion ? STAGES.length - 1 : 0);
+  const [revealedCount, setRevealedCount] = useState(1);
+  const [selectedIdx, setSelectedIdx] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion) return;
     const timers = [1, 2, 3, 4].map((idx) =>
       window.setTimeout(() => {
         setRevealedCount(idx + 1);
         setSelectedIdx(idx);
-      }, idx * 950)
+      }, idx * 700)
     );
     return () => timers.forEach(clearTimeout);
-  }, [reducedMotion]);
+  }, []);
 
   const activeStage = STAGES[selectedIdx] ?? STAGES[0];
 
   return (
     <div className="flex w-full flex-col gap-8">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-[#64748B]">Click any stage to inspect</span>
         <ReplayControls onReplay={replayScene} />
       </div>
 
@@ -84,25 +84,26 @@ export const Scene03Workflow: React.FC = () => {
                 setRevealedCount(STAGES.length);
                 setSelectedIdx(idx);
               }}
-              initial={false}
+              initial={{ opacity: 0.15, y: 10 }}
               animate={{
                 opacity: visible ? 1 : 0.15,
                 y: visible ? 0 : 10,
+                scale: isActive ? 1.04 : 1,
               }}
-              transition={{ duration: 0.4 }}
-              className="group relative flex flex-col items-center text-center focus-visible:rounded-xl"
+              transition={{ duration: 0.35 }}
+              className="group relative flex cursor-pointer flex-col items-center rounded-xl p-2 text-center transition hover:bg-slate-50"
             >
               {/* Connector line on desktop */}
               {idx < STAGES.length - 1 && (
                 <div
                   aria-hidden="true"
-                  className="absolute top-8 left-[60%] hidden h-[2px] w-[80%] sm:block"
+                  className="absolute top-10 left-[60%] hidden h-[2px] w-[80%] sm:block"
                 >
                   <div className="h-full w-full bg-slate-200" />
                   <motion.div
-                    initial={false}
+                    initial={{ scaleX: 0 }}
                     animate={{ scaleX: idx < revealedCount - 1 ? 1 : 0 }}
-                    transition={{ duration: 0.5 }}
+                    transition={{ duration: 0.45, ease: 'easeOut' }}
                     style={{ originX: 0 }}
                     className="absolute inset-0 bg-[#2563EB]"
                   />
@@ -111,23 +112,23 @@ export const Scene03Workflow: React.FC = () => {
 
               {/* Stage Node */}
               <div
-                className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl transition-all ${
+                className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border transition-all ${
                   isHuman && visible
-                    ? 'bg-orange-50 text-[#EA580C]'
+                    ? 'border-orange-200 bg-orange-50 text-[#EA580C]'
                     : isActive
-                    ? 'bg-[#EFF6FF] text-[#2563EB]'
+                    ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
                     : visible
-                    ? 'bg-slate-100 text-[#14213D]'
-                    : 'bg-slate-50 text-slate-300'
+                    ? 'border-slate-200 bg-white text-[#14213D] group-hover:border-[#2563EB]/50'
+                    : 'border-slate-100 bg-slate-50 text-slate-300'
                 }`}
               >
                 {stage.id === 'voice' && visible ? (
                   <AnimatedWaveform
-                    active={isActive}
+                    active={true}
                     tone="blue"
                     bars={6}
                     height={26}
-                    reducedMotion={reducedMotion}
+                    reducedMotion={false}
                   />
                 ) : stage.id === 'human' && visible ? (
                   <CharacterIllustration
@@ -148,7 +149,7 @@ export const Scene03Workflow: React.FC = () => {
                     ? isHuman
                       ? 'text-[#EA580C]'
                       : 'text-[#2563EB]'
-                    : 'text-[#14213D]'
+                    : 'text-[#14213D] group-hover:text-[#2563EB]'
                 }`}
               >
                 {stage.label}
@@ -161,7 +162,7 @@ export const Scene03Workflow: React.FC = () => {
       {/* Minimal One-Line Contextual Caption */}
       <motion.div
         key={activeStage.id}
-        initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
         className="flex items-center justify-center gap-3 pt-2 text-center text-sm text-[#475569]"

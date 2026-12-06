@@ -7,24 +7,23 @@ import { ReplayControls } from '../shared/ReplayControls';
 
 export const Scene02Problem: React.FC = () => {
   const { reducedMotion, replayScene } = useSceneController();
-  const [phase, setPhase] = useState<'overload' | 'inconsistent'>(
-    reducedMotion ? 'inconsistent' : 'overload'
-  );
-  const [queueCount, setQueueCount] = useState(reducedMotion ? 8 : 3);
+  const [phase, setPhase] = useState<'overload' | 'inconsistent'>('overload');
+  const [queueCount, setQueueCount] = useState(2);
 
   useEffect(() => {
-    if (reducedMotion) return;
-    const t1 = window.setTimeout(() => setQueueCount(5), 900);
-    const t2 = window.setTimeout(() => setQueueCount(8), 1900);
-    const t3 = window.setTimeout(() => setQueueCount(11), 2900);
-    const t4 = window.setTimeout(() => setPhase('inconsistent'), 4400);
+    const t0 = window.setTimeout(() => setQueueCount(4), 350);
+    const t1 = window.setTimeout(() => setQueueCount(6), 1100);
+    const t2 = window.setTimeout(() => setQueueCount(9), 1900);
+    const t3 = window.setTimeout(() => setQueueCount(11), 2700);
+    const t4 = window.setTimeout(() => setPhase('inconsistent'), 4000);
     return () => {
+      clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
       clearTimeout(t4);
     };
-  }, [reducedMotion]);
+  }, []);
 
   const calendarSlots = Array.from({ length: 10 }, (_, i) => ({
     time: `${9 + Math.floor(i / 2)}:${i % 2 === 0 ? '00' : '30'}`,
@@ -34,31 +33,30 @@ export const Scene02Problem: React.FC = () => {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      {/* Minimal Stage Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4 text-xs font-medium">
+      {/* Clear Clickable Mode Pills + Replay */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setPhase('overload');
-              setQueueCount(8);
+              setQueueCount(9);
             }}
-            className={`transition ${
+            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               phase === 'overload'
-                ? 'font-semibold text-[#14213D]'
-                : 'text-[#64748B] hover:text-[#14213D]'
+                ? 'border-[#14213D] bg-[#14213D] text-white'
+                : 'border-slate-200 bg-white text-[#475569] hover:border-[#2563EB] hover:text-[#14213D]'
             }`}
           >
             Screening backlog
           </button>
-          <span className="text-slate-300">/</span>
           <button
             type="button"
             onClick={() => setPhase('inconsistent')}
-            className={`transition ${
+            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               phase === 'inconsistent'
-                ? 'font-semibold text-[#14213D]'
-                : 'text-[#64748B] hover:text-[#14213D]'
+                ? 'border-[#14213D] bg-[#14213D] text-white'
+                : 'border-slate-200 bg-white text-[#475569] hover:border-[#2563EB] hover:text-[#14213D]'
             }`}
           >
             Inconsistent notes
@@ -69,14 +67,14 @@ export const Scene02Problem: React.FC = () => {
       </div>
 
       {/* Main Visual Canvas */}
-      <div className="min-h-[380px] flex flex-col justify-center">
+      <div className="flex min-h-[380px] flex-col justify-center">
         <AnimatePresence mode="wait">
           {phase === 'overload' ? (
             <motion.div
               key="overload"
-              initial={reducedMotion ? false : { opacity: 0 }}
+              initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+              exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.35 }}
               className="grid grid-cols-1 items-center gap-8 md:grid-cols-12"
             >
@@ -89,7 +87,7 @@ export const Scene02Problem: React.FC = () => {
                   {Array.from({ length: Math.min(queueCount, 7) }, (_, idx) => (
                     <motion.div
                       key={idx}
-                      initial={reducedMotion ? false : { opacity: 0, x: -14 }}
+                      initial={{ opacity: 0, x: -16 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.25 }}
                       className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs ${
@@ -107,9 +105,13 @@ export const Scene02Problem: React.FC = () => {
                     </motion.div>
                   ))}
                   {queueCount > 7 && (
-                    <div className="px-3 py-1 font-mono-tech text-xs text-[#C2410C]">
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="px-3 py-1 font-mono-tech text-xs text-[#C2410C]"
+                    >
                       +{queueCount - 7} more queued
-                    </div>
+                    </motion.div>
                   )}
                 </div>
               </div>
@@ -118,8 +120,8 @@ export const Scene02Problem: React.FC = () => {
               <div className="flex flex-col items-center gap-5 md:col-span-8">
                 <div className="flex items-center justify-center gap-5">
                   <motion.div
-                    animate={reducedMotion ? {} : { rotate: [-5, 5, -5, 0] }}
-                    transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.8 }}
+                    animate={reducedMotion ? {} : { rotate: [-6, 6, -6, 0] }}
+                    transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.6 }}
                     className="flex flex-col items-center gap-1 text-[#2563EB]"
                   >
                     <PhoneCall className="h-6 w-6" aria-hidden="true" />
@@ -137,12 +139,22 @@ export const Scene02Problem: React.FC = () => {
                   />
 
                   <div className="flex flex-col gap-2">
-                    <div className="rounded bg-amber-50 px-2.5 py-1.5 text-xs text-[#92400E] -rotate-2">
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, rotate: -4 }}
+                      animate={{ opacity: 1, y: 0, rotate: -2 }}
+                      transition={{ delay: 0.4 }}
+                      className="rounded bg-amber-50 px-2.5 py-1.5 text-xs text-[#92400E]"
+                    >
                       “SQL ok?”
-                    </div>
-                    <div className="rounded bg-slate-100 px-2.5 py-1.5 text-xs text-[#475569] rotate-2">
+                    </motion.div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, rotate: 4 }}
+                      animate={{ opacity: 1, y: 0, rotate: 2 }}
+                      transition={{ delay: 0.8 }}
+                      className="rounded bg-slate-100 px-2.5 py-1.5 text-xs text-[#475569]"
+                    >
                       “Reschedule 4pm”
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
 
@@ -157,8 +169,12 @@ export const Scene02Problem: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-5 gap-1.5">
                     {calendarSlots.map((slot) => (
-                      <div
+                      <motion.div
                         key={slot.time}
+                        animate={
+                          slot.conflict && !reducedMotion ? { scale: [1, 1.04, 1] } : {}
+                        }
+                        transition={{ duration: 1.4, repeat: Infinity }}
                         className={`rounded-md py-1.5 text-center font-mono-tech text-[11px] font-medium transition-colors ${
                           slot.conflict
                             ? 'bg-orange-100 text-[#C2410C]'
@@ -168,7 +184,7 @@ export const Scene02Problem: React.FC = () => {
                         }`}
                       >
                         {slot.time}
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -177,15 +193,20 @@ export const Scene02Problem: React.FC = () => {
           ) : (
             <motion.div
               key="inconsistent"
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? undefined : { opacity: 0 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
               className="flex flex-col gap-8"
             >
               {/* Two Candidates Assessed with Inconsistent Notes */}
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-                <div className="flex items-start gap-4 border-l-2 border-slate-300 pl-4">
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="flex items-start gap-4 border-l-2 border-slate-300 pl-4"
+                >
                   <CharacterIllustration
                     role="candidate"
                     pose="idle"
@@ -206,9 +227,14 @@ export const Scene02Problem: React.FC = () => {
                       <li className="text-[#C2410C]">• SQL depth: not asked</li>
                     </ul>
                   </div>
-                </div>
+                </motion.div>
 
-                <div className="flex items-start gap-4 border-l-2 border-orange-300 pl-4">
+                <motion.div
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.35, delay: 0.15 }}
+                  className="flex items-start gap-4 border-l-2 border-orange-300 pl-4"
+                >
                   <CharacterIllustration
                     role="candidate"
                     pose="idle"
@@ -229,7 +255,7 @@ export const Scene02Problem: React.FC = () => {
                       <li className="text-[#C2410C]">• Problem-solving: not asked</li>
                     </ul>
                   </div>
-                </div>
+                </motion.div>
               </div>
 
               <div className="flex items-center justify-center gap-3 pt-2 text-xs font-medium text-[#C2410C]">

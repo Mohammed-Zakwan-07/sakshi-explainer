@@ -35,6 +35,11 @@
     font-variant-numeric: tabular-nums;
   }
 
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
@@ -55,14 +60,4 @@
 .stage-scroll::-webkit-scrollbar-thumb {
   background: #CBD5E1;
   border-radius: 9999px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }

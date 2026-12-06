@@ -23,15 +23,15 @@ export const SceneProgress: React.FC = () => {
             aria-label={`Scene ${scene.number}: ${scene.title}`}
             aria-current={isActive ? 'step' : undefined}
             title={scene.title}
-            className="group flex h-7 items-center px-0.5"
+            className="group flex h-7 cursor-pointer items-center px-0.5"
           >
             <span
               className={`block h-1.5 rounded-full transition-all duration-300 ${
                 isActive
                   ? 'w-7 bg-[#2563EB]'
                   : isPast
-                  ? 'w-2 bg-[#14B8A6] group-hover:bg-[#0F766E]'
-                  : 'w-2 bg-slate-200 group-hover:bg-slate-400'
+                  ? 'w-2.5 bg-[#14B8A6] group-hover:bg-[#0F766E]'
+                  : 'w-2 bg-slate-300 group-hover:bg-slate-400'
               }`}
             />
           </button>

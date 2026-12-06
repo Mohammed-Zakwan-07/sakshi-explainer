@@ -17,7 +17,7 @@ export const SceneNavigator: React.FC = () => {
           onClick={prevScene}
           disabled={isFirst}
           aria-label="Previous scene"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#14213D] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-25"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#14213D] transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:cursor-not-allowed disabled:opacity-25"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -29,7 +29,7 @@ export const SceneNavigator: React.FC = () => {
           onClick={nextScene}
           disabled={isLast}
           aria-label="Next scene"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#14213D] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-25"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#14213D] transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:cursor-not-allowed disabled:opacity-25"
         >
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
