@@ -9,6 +9,7 @@ import { Scene05Evidence } from './components/scenes/Scene05Evidence';
 import { Scene06Scenarios } from './components/scenes/Scene06Scenarios';
 import { Scene07HumanControl } from './components/scenes/Scene07HumanControl';
 import { Scene08TargetsClosing } from './components/scenes/Scene08TargetsClosing';
+import { TeamPage } from './components/pages/TeamPage';
 
 const SCENE_COMPONENTS: React.FC[] = [
   Scene01Promise,
@@ -22,7 +23,12 @@ const SCENE_COMPONENTS: React.FC[] = [
 ];
 
 const ExperienceStageRouter: React.FC = () => {
-  const { currentSceneIndex, replayKey } = useSceneController();
+  const { currentSceneIndex, replayKey, activeView } = useSceneController();
+
+  if (activeView === 'team') {
+    return <TeamPage />;
+  }
+
   const ActiveScene = SCENE_COMPONENTS[currentSceneIndex] ?? Scene01Promise;
 
   return (

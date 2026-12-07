@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Users } from 'lucide-react';
 import { useSceneController } from '../../context/SceneController';
 import { SCENES } from '../../data/scenes';
 import { SceneNavigator } from './SceneNavigator';
@@ -15,6 +16,7 @@ export const ExperienceShell: React.FC<ExperienceShellProps> = ({ stageContent }
     prevScene,
     goToScene,
     reducedMotion,
+    setActiveView,
   } = useSceneController();
 
   const currentScene = SCENES[currentSceneIndex];
@@ -61,9 +63,19 @@ export const ExperienceShell: React.FC<ExperienceShellProps> = ({ stageContent }
           SAKSHI
         </button>
 
-        <span className="text-[11px] font-medium tracking-wide text-[#64748B]">
-          Interactive concept · Simulated data
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="hidden text-[11px] font-medium tracking-wide text-[#64748B] sm:inline">
+            Interactive concept · Simulated data
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveView('team')}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#14213D] shadow-2xs transition hover:border-[#2563EB] hover:text-[#2563EB]"
+          >
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Team</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Storytelling Canvas */}

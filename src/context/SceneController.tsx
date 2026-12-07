@@ -6,11 +6,13 @@ interface SceneControllerValue {
   totalScenes: number;
   replayKey: number;
   reducedMotion: boolean;
+  activeView: 'explainer' | 'team';
   goToScene: (index: number) => void;
   nextScene: () => void;
   prevScene: () => void;
   replayScene: () => void;
   restartExperience: () => void;
+  setActiveView: (view: 'explainer' | 'team') => void;
 }
 
 const SceneControllerContext = createContext<SceneControllerValue | null>(null);
@@ -18,6 +20,7 @@ const SceneControllerContext = createContext<SceneControllerValue | null>(null);
 export const SceneControllerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentSceneIndex, setCurrentSceneIndex] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
+  const [activeView, setActiveView] = useState<'explainer' | 'team'>('explainer');
 
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -102,11 +105,13 @@ export const SceneControllerProvider: React.FC<{ children: React.ReactNode }> = 
         totalScenes: SCENES.length,
         replayKey,
         reducedMotion,
+        activeView,
         goToScene,
         nextScene,
         prevScene,
         replayScene,
         restartExperience,
+        setActiveView,
       }}
     >
       {children}
