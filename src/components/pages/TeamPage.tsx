@@ -6,10 +6,12 @@ import { useSceneController } from "../../context/SceneController";
 const TEAM_MEMBERS = [
   {
     name: "Yashas R",
+    role: "Team Member",
     id: "242BCA41",
   },
   {
     name: "Mohammed Zakwan C",
+    role: "Team Member",
     id: "242BCA10",
   },
 ];
